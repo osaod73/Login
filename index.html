@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<main class="card" id="card">
+  <div class="icon" aria-hidden="true">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  </div>
+  <h1>مرحباً بك</h1>
+  <p class="sub">أدخل رمز الدخول الخاص بك. يُستخدم الرمز مرة واحدة فقط.</p>
+  <form id="form">
+    <label for="code">رمز الدخول</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="off" maxlength="64" required autofocus>
+    <button id="btn">دخول</button>
+  </form>
+  <div id="msg" role="alert"></div>
+</main>
+<script>
+const form = document.getElementById('form'), input = document.getElementById('code'),
+      btn = document.getElementById('btn'), msg = document.getElementById('msg'),
+      card = document.getElementById('card');
+
+// تحويل الأرقام العربية إلى إنجليزية
+input.addEventListener('input', () => {
+  input.value = input.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+});
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  btn.disabled = true; btn.textContent = 'جارٍ التحقق...';
+  msg.textContent = ''; card.classList.remove('shake');
+  let result;
+  try {
+    const res = await fetch('api.php', { method: 'POST', body: new FormData(form) });
+    result = await res.json();
+  } catch {
+    result = { ok: false, message: 'تعذر الاتصال بالخادم. تأكد من تشغيل الصفحة على خادم يدعم PHP.' };
+  }
+  msg.textContent = result.message;
+  msg.className = result.ok ? 'ok' : 'err';
+  if (result.ok) { setTimeout(() => location.href = 'welcome.php', 900); return; }
+  void card.offsetWidth; card.classList.add('shake');
+  btn.disabled = false; btn.textContent = 'دخول';
+  input.select();
+});
+</script>
+</body>
+</html>
